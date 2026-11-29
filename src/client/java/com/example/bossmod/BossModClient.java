@@ -42,7 +42,7 @@ public class BossModClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(
             ModEntities.BOSS_OSCURIDAD,
-            ctx -> new CustomModelEntityRenderer<>(ctx, BossOscuridadModel::new, BOSS_OSCURIDAD_LAYER, 1.5F, "boss_oscuridad_new.png")
+            ctx -> new CustomModelEntityRenderer<>(ctx, BossOscuridadModel::new, BOSS_OSCURIDAD_LAYER, 1.5F, "boss_oscuridad.png")
         );
         EntityRendererRegistry.register(
             ModEntities.MINI_BOSS_OSCURO,
