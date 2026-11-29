@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bossmod:item/dark_cobblestone_zombie_spawn_egg"
+  }
+}
