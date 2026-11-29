@@ -36,7 +36,7 @@ public class BossOscuridadRenderer extends MobEntityRenderer<BossOscuridadEntity
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public Identifier getTexture(LivingEntityRenderState state) {
         return TEXTURE;
     }
 }
