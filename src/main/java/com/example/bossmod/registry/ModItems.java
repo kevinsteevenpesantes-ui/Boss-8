@@ -38,39 +38,38 @@ public class ModItems {
         new BlockItem(ModBlocks.MINERAL_OSCURO, new Item.Settings().registryKey(itemKey("mineral_oscuro")))
     );
 
-    // Sustituye cada EntityType por el EntityType<? extends MobEntity> registrado en ModEntities
     public static final Item BOSS_OSCURIDAD_SPAWN_EGG = registerSpawnEgg(
-        "boss_oscuridad_spawn_egg", EntityType.ZOMBIE
+        "boss_oscuridad_spawn_egg", ModEntities.BOSS_OSCURIDAD
     );
     public static final Item MINI_BOSS_OSCURO_SPAWN_EGG = registerSpawnEgg(
-        "mini_boss_oscuro_spawn_egg", EntityType.ZOMBIE
+        "mini_boss_oscuro_spawn_egg", ModEntities.MINI_BOSS_OSCURO
     );
     public static final Item ESQUELETO_FANTASMA_SPAWN_EGG = registerSpawnEgg(
-        "esqueleto_fantasma_spawn_egg", EntityType.SKELETON
+        "esqueleto_fantasma_spawn_egg", ModEntities.ESQUELETO_FANTASMA
     );
     public static final Item CONSUMED_SKELETON_SPAWN_EGG = registerSpawnEgg(
-        "consumed_skeleton_spawn_egg", EntityType.SKELETON
+        "consumed_skeleton_spawn_egg", ModEntities.CONSUMED_SKELETON
     );
     public static final Item DARK_SKELETON_SPAWN_EGG = registerSpawnEgg(
-        "dark_skeleton_spawn_egg", EntityType.SKELETON
+        "dark_skeleton_spawn_egg", ModEntities.DARK_SKELETON
     );
     public static final Item COBBLESTONE_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "cobblestone_zombie_spawn_egg", EntityType.ZOMBIE
+        "cobblestone_zombie_spawn_egg", ModEntities.COBBLESTONE_ZOMBIE
     );
     public static final Item DARK_COBBLESTONE_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "dark_cobblestone_zombie_spawn_egg", EntityType.ZOMBIE
+        "dark_cobblestone_zombie_spawn_egg", ModEntities.DARK_COBBLESTONE_ZOMBIE
     );
     public static final Item CONSUMED_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "consumed_zombie_spawn_egg", EntityType.ZOMBIE
+        "consumed_zombie_spawn_egg", ModEntities.CONSUMED_ZOMBIE
     );
     public static final Item ARANA_COBBLESTONE_SOMBRAS_SPAWN_EGG = registerSpawnEgg(
-        "arana_cobblestone_sombras_spawn_egg", EntityType.SPIDER
+        "arana_cobblestone_sombras_spawn_egg", ModEntities.ARANA_COBBLESTONE_SOMBRAS
     );
     public static final Item ESQUIRLA_ESTALLANTE_SPAWN_EGG = registerSpawnEgg(
-        "esquirla_estallante_spawn_egg", EntityType.CREEPER
+        "esquirla_estallante_spawn_egg", ModEntities.ESQUIRLA_ESTALLANTE
     );
     public static final Item MINI_CREEPER_ELECTRICO_SPAWN_EGG = registerSpawnEgg(
-        "mini_creeper_electrico_spawn_egg", EntityType.CREEPER
+        "mini_creeper_electrico_spawn_egg", ModEntities.MINI_CREEPER_ELECTRICO
     );
 
     private static RegistryKey<Item> itemKey(String path) {
