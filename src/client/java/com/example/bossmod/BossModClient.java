@@ -1,10 +1,10 @@
 package com.example.bossmod;
 
 import com.example.bossmod.client.model.BossOscuridadModel;
-import com.example.bossmod.client.render.AranaCobblestoneSombrasRenderer;
 import com.example.bossmod.client.render.BossOscuridadRenderer;
 import com.example.bossmod.client.render.CustomCreeperRenderer;
 import com.example.bossmod.client.render.CustomSkeletonRenderer;
+import com.example.bossmod.client.render.CustomSpiderRenderer;
 import com.example.bossmod.client.render.CustomZombieRenderer;
 import com.example.bossmod.client.render.EsquirlaEstallanteModelRenderer;
 import com.example.bossmod.registry.ModEntities;
@@ -13,9 +13,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.SkeletonEntity;
-import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.util.Identifier;
 
 public class BossModClient implements ClientModInitializer {
@@ -55,7 +52,10 @@ public class BossModClient implements ClientModInitializer {
             (EntityRendererFactory) ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_consumido_.png")
         );
 
-        EntityRendererRegistry.register(ModEntities.ARANA_COBBLESTONE_SOMBRAS, AranaCobblestoneSombrasRenderer::new);
+        EntityRendererRegistry.register(
+            ModEntities.ARANA_COBBLESTONE_SOMBRAS,
+            (EntityRendererFactory) ctx -> new CustomSpiderRenderer(ctx, "arana_cobblestone_sombras.png")
+        );
 
         EntityRendererRegistry.register(
             ModEntities.ESQUIRLA_ESTALLANTE,
