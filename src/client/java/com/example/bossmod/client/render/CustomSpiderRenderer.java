@@ -2,7 +2,7 @@ package com.example.bossmod.client.render;
 
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.SpiderEntityRenderer;
-import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Identifier;
 
 public class CustomSpiderRenderer extends SpiderEntityRenderer {
@@ -14,7 +14,7 @@ public class CustomSpiderRenderer extends SpiderEntityRenderer {
     }
 
     @Override
-    public Identifier getTexture(EntityRenderState state) {
+    public Identifier getTexture(LivingEntityRenderState state) {
         return this.texture;
     }
 }
