@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bossmod:item/arana_cobblestone_sombras_spawn_egg"
+  }
+}
