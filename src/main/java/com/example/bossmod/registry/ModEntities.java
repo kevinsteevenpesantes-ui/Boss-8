@@ -11,7 +11,6 @@ import com.example.bossmod.entity.DarkSkeletonEntity;
 import com.example.bossmod.entity.EsqueletoFantasmaEntity;
 import com.example.bossmod.entity.EsquirlaEstallanteEntity;
 import com.example.bossmod.entity.MiniBossOscuroEntity;
-import com.example.bossmod.entity.MiniCreeperElectricoEntity;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -111,9 +110,10 @@ public class ModEntities {
             .dimensions(0.6F, 1.7F)
     );
 
-    public static final EntityType<MiniCreeperElectricoEntity> MINI_CREEPER_ELECTRICO = registerEntity(
+    // Si tienes una clase específica para este mob, cámbiala aquí y en el EntityType.Builder.create(...)
+    public static final EntityType<CreeperEntity> MINI_CREEPER_ELECTRICO = registerEntity(
         "mini_creeper_electrico",
-        EntityType.Builder.create(MiniCreeperElectricoEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.45F, 1.1F)
     );
 
@@ -127,8 +127,6 @@ public class ModEntities {
     }
 
     private static DefaultAttributeContainer.Builder baseHostileAttributes(String key, double speed, double attackDamage) {
-        // Si tus valores en MAX_HEALTH_HEARTS ya son puntos de vida, usa directamente MAX_HEALTH_HEARTS.getOrDefault(key, 20.0)
-        // Si son corazones y quieres convertirlos a puntos de vida (1 corazón = 2.0 HP), multiplica por 2.0
         double maxHealth = MAX_HEALTH_HEARTS.getOrDefault(key, 20.0);
         return HostileEntity.createHostileAttributes()
             .add(EntityAttributes.MAX_HEALTH, maxHealth)
