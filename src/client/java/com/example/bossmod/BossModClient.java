@@ -1,4 +1,4 @@
-package com.example.bossmod.client;
+package com.example.bossmod;
 
 import com.example.bossmod.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
