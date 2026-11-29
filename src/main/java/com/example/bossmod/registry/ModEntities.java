@@ -1,6 +1,7 @@
 package com.example.bossmod.registry;
 
 import com.example.bossmod.BossMod;
+import com.example.bossmod.entity.BossOscuridadEntity;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,10 +39,10 @@ public class ModEntities {
         MAX_HEALTH_HEARTS.put("mini_creeper_electrico", 10.0);
     }
 
-    public static final EntityType<ZombieEntity> BOSS_OSCURIDAD = registerEntity(
+    public static final EntityType<BossOscuridadEntity> BOSS_OSCURIDAD = registerEntity(
         "boss_oscuridad",
-        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
-            .dimensions(0.9F, 2.4F)
+        EntityType.Builder.<BossOscuridadEntity>create(BossOscuridadEntity::new, SpawnGroup.MONSTER)
+            .dimensions(3.0F, 9.0F)
     );
 
     public static final EntityType<ZombieEntity> MINI_BOSS_OSCURO = registerEntity(
@@ -115,8 +116,7 @@ public class ModEntities {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(
-            BOSS_OSCURIDAD, ZombieEntity.createZombieAttributes()
-                .add(EntityAttributes.MAX_HEALTH, MAX_HEALTH_HEARTS.getOrDefault("boss_oscuridad_phase1", 20.0))
+            BOSS_OSCURIDAD, BossOscuridadEntity.createBossAttributes()
         );
         FabricDefaultAttributeRegistry.register(
             MINI_BOSS_OSCURO, ZombieEntity.createZombieAttributes()
