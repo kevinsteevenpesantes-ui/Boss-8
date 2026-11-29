@@ -1,0 +1,18 @@
+{
+  "itemGroup.bossmod.bossmod_tab": "Darkness Boss Mod",
+  "item.bossmod.espada_oscura": "Dark Sword",
+  "item.bossmod.fragmento_oscuro": "Dark Fragment",
+  "item.bossmod.espada_blanca_fantasma": "Phantom White Sword",
+  "block.bossmod.mineral_oscuro": "Dark Ore",
+  "entity.bossmod.boss_oscuridad": "Boss of Darkness",
+  "entity.bossmod.mini_boss_oscuro": "Dark Mini-Boss",
+  "entity.bossmod.esqueleto_fantasma": "Phantom Skeleton",
+  "entity.bossmod.consumed_skeleton": "Consumed Skeleton",
+  "entity.bossmod.dark_skeleton": "Dark Skeleton",
+  "entity.bossmod.cobblestone_zombie": "Cobblestone Zombie",
+  "entity.bossmod.dark_cobblestone_zombie": "Dark Cobblestone Zombie",
+  "entity.bossmod.consumed_zombie": "Consumed Zombie",
+  "entity.bossmod.arana_cobblestone_sombras": "Shadow Cobblestone Spider",
+  "entity.bossmod.esquirla_estallante": "Bursting Shard",
+  "entity.bossmod.mini_creeper_electrico": "Mini Charged Creeper"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    " F ",
+    " S "
+  ],
+  "key": {
+    "F": "bossmod:fragmento_oscuro",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "bossmod:espada_oscura",
+    "count": 1
+  }
+}

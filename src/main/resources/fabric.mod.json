@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "bossmod",
+  "version": "${version}",
+  "name": "Boss Mod Oscuridad (Fabric 1.21.4)",
+  "description": "Boss de la Oscuridad, variantes de esqueletos, zombis, araña, esquirla, mini-jefe, espada oscura y menú creativo para Fabric 1.21.4.",
+  "authors": [
+    "com.example.bossmod"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.bossmod.BossMod"
+    ],
+    "client": [
+      "com.example.bossmod.BossModClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

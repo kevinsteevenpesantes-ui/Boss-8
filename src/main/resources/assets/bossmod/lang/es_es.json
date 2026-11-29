@@ -1,0 +1,18 @@
+{
+  "itemGroup.bossmod.bossmod_tab": "Boss Mod Oscuridad",
+  "item.bossmod.espada_oscura": "Espada Oscura",
+  "item.bossmod.fragmento_oscuro": "Fragmento Oscuro",
+  "item.bossmod.espada_blanca_fantasma": "Espada Blanca Fantasma",
+  "block.bossmod.mineral_oscuro": "Mineral Oscuro",
+  "entity.bossmod.boss_oscuridad": "Boss de la Oscuridad",
+  "entity.bossmod.mini_boss_oscuro": "Mini-Jefe Oscuro",
+  "entity.bossmod.esqueleto_fantasma": "Esqueleto Fantasma",
+  "entity.bossmod.consumed_skeleton": "Esqueleto Consumido",
+  "entity.bossmod.dark_skeleton": "Esqueleto Oscuro",
+  "entity.bossmod.cobblestone_zombie": "Zombie Cobblestone",
+  "entity.bossmod.dark_cobblestone_zombie": "Zombie Cobblestone Oscuro",
+  "entity.bossmod.consumed_zombie": "Zombie Consumido",
+  "entity.bossmod.arana_cobblestone_sombras": "Araña Cobblestone de Sombras",
+  "entity.bossmod.esquirla_estallante": "Esquirla Estallante",
+  "entity.bossmod.mini_creeper_electrico": "Mini Creeper Eléctrico"
+}
