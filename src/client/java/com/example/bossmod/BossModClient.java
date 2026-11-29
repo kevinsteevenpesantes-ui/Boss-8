@@ -1,15 +1,26 @@
-package com.example.bossmod;
+package com.example.bossmod.client;
 
+import com.example.bossmod.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.render.entity.CreeperEntityRenderer;
+import net.minecraft.client.render.entity.SkeletonEntityRenderer;
+import net.minecraft.client.render.entity.SpiderEntityRenderer;
+import net.minecraft.client.render.entity.ZombieEntityRenderer;
 
 public class BossModClient implements ClientModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger(BossMod.MOD_ID + "_client");
-
     @Override
     public void onInitializeClient() {
-        // Registra aquí EntityRendererRegistry.register(...) y modelos de entidades del cliente
-        LOGGER.info("Cliente de Boss Mod Oscuridad inicializado en Fabric 1.21.4");
+        EntityRendererRegistry.register(ModEntities.BOSS_OSCURIDAD, ZombieEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_BOSS_OSCURO, ZombieEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ESQUELETO_FANTASMA, SkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CONSUMED_SKELETON, SkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.DARK_SKELETON, SkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.COBBLESTONE_ZOMBIE, ZombieEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.DARK_COBBLESTONE_ZOMBIE, ZombieEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CONSUMED_ZOMBIE, ZombieEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ARANA_COBBLESTONE_SOMBRAS, SpiderEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.ESQUIRLA_ESTALLANTE, CreeperEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_CREEPER_ELECTRICO, CreeperEntityRenderer::new);
     }
 }
