@@ -1,16 +1,29 @@
 package com.example.bossmod;
 
+import com.example.bossmod.client.model.EsquirlaEstallanteModel;
 import com.example.bossmod.client.render.CustomCreeperRenderer;
 import com.example.bossmod.client.render.CustomSkeletonRenderer;
 import com.example.bossmod.client.render.CustomSpiderRenderer;
 import com.example.bossmod.client.render.CustomZombieRenderer;
+import com.example.bossmod.client.render.EsquirlaEstallanteModelRenderer;
 import com.example.bossmod.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.util.Identifier;
 
 public class BossModClient implements ClientModInitializer {
+    public static final EntityModelLayer ESQUIRLA_ESTALLANTE_LAYER =
+        new EntityModelLayer(Identifier.of("bossmod", "esquirla_estallante"), "main");
+
     @Override
     public void onInitializeClient() {
+        EntityModelLayerRegistry.registerModelLayer(
+            ESQUIRLA_ESTALLANTE_LAYER,
+            EsquirlaEstallanteModel::getTexturedModelData
+        );
+
         EntityRendererRegistry.register(
             ModEntities.BOSS_OSCURIDAD,
             ctx -> new CustomZombieRenderer(ctx, "boss_oscuridad_new.png")
@@ -49,7 +62,7 @@ public class BossModClient implements ClientModInitializer {
         );
         EntityRendererRegistry.register(
             ModEntities.ESQUIRLA_ESTALLANTE,
-            ctx -> new CustomCreeperRenderer(ctx, "esquirla_estallante.png")
+            EsquirlaEstallanteModelRenderer::new
         );
         EntityRendererRegistry.register(
             ModEntities.MINI_CREEPER_ELECTRICO,
