@@ -1,26 +1,14 @@
 package com.example.bossmod.registry;
 
 import com.example.bossmod.BossMod;
-import com.example.bossmod.entity.AranaCobblestoneSombrasEntity;
-import com.example.bossmod.entity.BossOscuridadEntity;
-import com.example.bossmod.entity.CobblestoneZombieEntity;
-import com.example.bossmod.entity.ConsumedSkeletonEntity;
-import com.example.bossmod.entity.ConsumedZombieEntity;
-import com.example.bossmod.entity.DarkCobblestoneZombieEntity;
-import com.example.bossmod.entity.DarkSkeletonEntity;
-import com.example.bossmod.entity.EsqueletoFantasmaEntity;
-import com.example.bossmod.entity.EsquirlaEstallanteEntity;
-import com.example.bossmod.entity.MiniBossOscuroEntity;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.SpiderEntity;
@@ -50,67 +38,66 @@ public class ModEntities {
         MAX_HEALTH_HEARTS.put("mini_creeper_electrico", 10.0);
     }
 
-    public static final EntityType<BossOscuridadEntity> BOSS_OSCURIDAD = registerEntity(
+    public static final EntityType<ZombieEntity> BOSS_OSCURIDAD = registerEntity(
         "boss_oscuridad",
-        EntityType.Builder.create(BossOscuridadEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.9F, 2.4F)
     );
 
-    public static final EntityType<MiniBossOscuroEntity> MINI_BOSS_OSCURO = registerEntity(
+    public static final EntityType<ZombieEntity> MINI_BOSS_OSCURO = registerEntity(
         "mini_boss_oscuro",
-        EntityType.Builder.create(MiniBossOscuroEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.75F, 2.1F)
     );
 
-    public static final EntityType<EsqueletoFantasmaEntity> ESQUELETO_FANTASMA = registerEntity(
+    public static final EntityType<SkeletonEntity> ESQUELETO_FANTASMA = registerEntity(
         "esqueleto_fantasma",
-        EntityType.Builder.create(EsqueletoFantasmaEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
-    public static final EntityType<ConsumedSkeletonEntity> CONSUMED_SKELETON = registerEntity(
+    public static final EntityType<SkeletonEntity> CONSUMED_SKELETON = registerEntity(
         "consumed_skeleton",
-        EntityType.Builder.create(ConsumedSkeletonEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
-    public static final EntityType<DarkSkeletonEntity> DARK_SKELETON = registerEntity(
+    public static final EntityType<SkeletonEntity> DARK_SKELETON = registerEntity(
         "dark_skeleton",
-        EntityType.Builder.create(DarkSkeletonEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
-    public static final EntityType<CobblestoneZombieEntity> COBBLESTONE_ZOMBIE = registerEntity(
+    public static final EntityType<ZombieEntity> COBBLESTONE_ZOMBIE = registerEntity(
         "cobblestone_zombie",
-        EntityType.Builder.create(CobblestoneZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
-    public static final EntityType<DarkCobblestoneZombieEntity> DARK_COBBLESTONE_ZOMBIE = registerEntity(
+    public static final EntityType<ZombieEntity> DARK_COBBLESTONE_ZOMBIE = registerEntity(
         "dark_cobblestone_zombie",
-        EntityType.Builder.create(DarkCobblestoneZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
-    public static final EntityType<ConsumedZombieEntity> CONSUMED_ZOMBIE = registerEntity(
+    public static final EntityType<ZombieEntity> CONSUMED_ZOMBIE = registerEntity(
         "consumed_zombie",
-        EntityType.Builder.create(ConsumedZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
-    public static final EntityType<AranaCobblestoneSombrasEntity> ARANA_COBBLESTONE_SOMBRAS = registerEntity(
+    public static final EntityType<SpiderEntity> ARANA_COBBLESTONE_SOMBRAS = registerEntity(
         "arana_cobblestone_sombras",
-        EntityType.Builder.create(AranaCobblestoneSombrasEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(SpiderEntity::new, SpawnGroup.MONSTER)
             .dimensions(1.4F, 0.9F)
     );
 
-    public static final EntityType<EsquirlaEstallanteEntity> ESQUIRLA_ESTALLANTE = registerEntity(
+    public static final EntityType<CreeperEntity> ESQUIRLA_ESTALLANTE = registerEntity(
         "esquirla_estallante",
-        EntityType.Builder.create(EsquirlaEstallanteEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.7F)
     );
 
-    // Si tienes una clase específica para este mob, cámbiala aquí y en el EntityType.Builder.create(...)
     public static final EntityType<CreeperEntity> MINI_CREEPER_ELECTRICO = registerEntity(
         "mini_creeper_electrico",
         EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER)
@@ -126,20 +113,14 @@ public class ModEntities {
         return Registry.register(Registries.ENTITY_TYPE, key, builder.build(key));
     }
 
-    private static DefaultAttributeContainer.Builder baseHostileAttributes(String key, double speed, double attackDamage) {
-        double maxHealth = MAX_HEALTH_HEARTS.getOrDefault(key, 20.0);
-        return HostileEntity.createHostileAttributes()
-            .add(EntityAttributes.MAX_HEALTH, maxHealth)
-            .add(EntityAttributes.MOVEMENT_SPEED, speed)
-            .add(EntityAttributes.ATTACK_DAMAGE, attackDamage);
-    }
-
     public static void register() {
         FabricDefaultAttributeRegistry.register(
-            BOSS_OSCURIDAD, baseHostileAttributes("boss_oscuridad_phase1", 0.28, 12.0)
+            BOSS_OSCURIDAD, ZombieEntity.createZombieAttributes()
+                .add(EntityAttributes.MAX_HEALTH, MAX_HEALTH_HEARTS.getOrDefault("boss_oscuridad_phase1", 20.0))
         );
         FabricDefaultAttributeRegistry.register(
-            MINI_BOSS_OSCURO, baseHostileAttributes("mini_boss_oscuro", 0.28, 8.0)
+            MINI_BOSS_OSCURO, ZombieEntity.createZombieAttributes()
+                .add(EntityAttributes.MAX_HEALTH, MAX_HEALTH_HEARTS.getOrDefault("mini_boss_oscuro", 20.0))
         );
         FabricDefaultAttributeRegistry.register(
             ESQUELETO_FANTASMA, SkeletonEntity.createAbstractSkeletonAttributes()
