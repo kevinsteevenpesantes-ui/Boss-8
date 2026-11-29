@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ToolMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -25,15 +24,13 @@ public class ModItems {
     public static final Item ESPADA_OSCURA = registerItem(
         "espada_oscura",
         new Item(new Item.Settings()
-            .registryKey(itemKey("espada_oscura"))
-            .sword(ToolMaterial.NETHERITE, 11.0f, -2.2f))
+            .registryKey(itemKey("espada_oscura")))
     );
 
     public static final Item ESPADA_BLANCA_FANTASMA = registerItem(
         "espada_blanca_fantasma",
         new Item(new Item.Settings()
-            .registryKey(itemKey("espada_blanca_fantasma"))
-            .sword(ToolMaterial.IRON, 1.0f, -1.8f))
+            .registryKey(itemKey("espada_blanca_fantasma")))
     );
 
     public static final Item MINERAL_OSCURO_ITEM = registerItem(
@@ -42,7 +39,6 @@ public class ModItems {
             .registryKey(itemKey("mineral_oscuro")))
     );
 
-    // Huevos generadores para cada mob del mod
     public static final Item BOSS_OSCURIDAD_SPAWN_EGG = registerSpawnEggItem("boss_oscuridad_spawn_egg");
     public static final Item MINI_BOSS_OSCURO_SPAWN_EGG = registerSpawnEggItem("mini_boss_oscuro_spawn_egg");
     public static final Item ESQUELETO_FANTASMA_SPAWN_EGG = registerSpawnEggItem("esqueleto_fantasma_spawn_egg");
@@ -60,7 +56,6 @@ public class ModItems {
     }
 
     private static Item registerSpawnEggItem(String path) {
-        // Sustituye por SpawnEggItem(entityType, ..., settings) cuando conectes cada EntityType en ModEntities
         return registerItem(path, new Item(new Item.Settings().registryKey(itemKey(path))));
     }
 
@@ -75,6 +70,5 @@ public class ModItems {
     }
 
     public static void register() {
-        // Ítems y huevos registrados en Registries.ITEM
     }
 }
