@@ -38,7 +38,7 @@ public class ModItems {
         new BlockItem(ModBlocks.MINERAL_OSCURO, new Item.Settings().registryKey(itemKey("mineral_oscuro")))
     );
 
-    // Reemplaza EntityType.ZOMBIE por tu EntityType<? extends MobEntity> real de cada mob
+    // Sustituye cada EntityType por el EntityType<? extends MobEntity> registrado en ModEntities
     public static final Item BOSS_OSCURIDAD_SPAWN_EGG = registerSpawnEgg(
         "boss_oscuridad_spawn_egg", EntityType.ZOMBIE, 0x201434, 0x9B2DEB
     );
