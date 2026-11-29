@@ -1,6 +1,7 @@
 package com.example.bossmod;
 
 import com.example.bossmod.client.model.BossOscuridadModel;
+import com.example.bossmod.client.model.EsquirlaEstallanteModel;
 import com.example.bossmod.client.render.BossOscuridadRenderer;
 import com.example.bossmod.client.render.CustomCreeperRenderer;
 import com.example.bossmod.client.render.CustomSkeletonRenderer;
@@ -19,9 +20,13 @@ public class BossModClient implements ClientModInitializer {
     public static final EntityModelLayer BOSS_OSCURIDAD_LAYER =
         new EntityModelLayer(Identifier.of(BossMod.MOD_ID, "boss_oscuridad"), "main");
 
+    public static final EntityModelLayer ESQUIRLA_ESTALLANTE_LAYER =
+        new EntityModelLayer(Identifier.of(BossMod.MOD_ID, "esquirla_estallante"), "main");
+
     @Override
     public void onInitializeClient() {
         EntityModelLayerRegistry.registerModelLayer(BOSS_OSCURIDAD_LAYER, BossOscuridadModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ESQUIRLA_ESTALLANTE_LAYER, EsquirlaEstallanteModel::getTexturedModelData);
 
         EntityRendererRegistry.register(ModEntities.BOSS_OSCURIDAD, BossOscuridadRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_BOSS_OSCURO, ctx -> new CustomZombieRenderer(ctx, "mini_boss_oscuro.png"));
