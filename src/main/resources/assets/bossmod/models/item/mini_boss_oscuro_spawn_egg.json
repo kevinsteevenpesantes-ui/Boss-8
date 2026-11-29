@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bossmod:item/mini_boss_oscuro_spawn_egg"
+  }
+}
