@@ -31,7 +31,6 @@ import net.minecraft.world.World;
 
 public class BossOscuridadEntity extends HostileEntity {
 
-    // ====================== AJUSTES ======================
     private static final double VIDA            = 600.0;
     private static final double VELOCIDAD       = 0.26;
     private static final float  DANO_TAJO       = 16f;
@@ -43,7 +42,6 @@ public class BossOscuridadEntity extends HostileEntity {
     private static final double ALCANCE_GIRO    = 12.0;
     private static final double LARGO_ONDA      = 30.0;
     private static final float  MULT_FASE_2     = 1.35f;
-    // =====================================================
 
     private static final TrackedData<Integer> ESTADO_ATAQUE =
             DataTracker.registerData(BossOscuridadEntity.class, TrackedDataHandlerRegistry.INTEGER);
