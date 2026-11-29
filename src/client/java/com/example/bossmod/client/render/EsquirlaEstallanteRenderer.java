@@ -1,19 +1,30 @@
 package com.example.bossmod.client.render;
 
-import net.minecraft.client.render.entity.CreeperEntityRenderer;
+import com.example.bossmod.BossModClient;
+import com.example.bossmod.client.model.EsquirlaEstallanteModel;
+import com.example.bossmod.entity.EsquirlaEstallanteEntity;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.state.CreeperEntityRenderState;
+import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Identifier;
 
-public class EsquirlaEstallanteRenderer extends CreeperEntityRenderer {
-    private static final Identifier TEXTURE = Identifier.of("bossmod", "textures/entity/esquirla_estallante.png");
+public class EsquirlaEstallanteModelRenderer
+    extends MobEntityRenderer<EsquirlaEstallanteEntity, LivingEntityRenderState, EsquirlaEstallanteModel> {
 
-    public EsquirlaEstallanteRenderer(EntityRendererFactory.Context context) {
-        super(context);
+    private static final Identifier TEXTURE =
+        Identifier.of("bossmod", "textures/entity/esquirla_estallante.png");
+
+    public EsquirlaEstallanteModelRenderer(EntityRendererFactory.Context context) {
+        super(context, new EsquirlaEstallanteModel(context.getPart(BossModClient.ESQUIRLA_ESTALLANTE_LAYER)), 0.5F);
     }
 
     @Override
-    public Identifier getTexture(CreeperEntityRenderState state) {
+    public LivingEntityRenderState createRenderState() {
+        return new LivingEntityRenderState();
+    }
+
+    @Override
+    public Identifier getTexture(LivingEntityRenderState state) {
         return TEXTURE;
     }
 }
