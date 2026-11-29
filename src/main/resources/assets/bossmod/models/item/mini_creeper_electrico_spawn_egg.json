@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bossmod:item/mini_creeper_electrico_spawn_egg"
+  }
+}
