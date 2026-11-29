@@ -11,8 +11,27 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 
 public class BossOscuridadModel extends EntityModel<LivingEntityRenderState> {
+    private final ModelPart legL;
+    private final ModelPart legR;
+    private final ModelPart torso;
+    private final ModelPart armL;
+    private final ModelPart sword;
+    private final ModelPart armR;
+    private final ModelPart head;
+    private final ModelPart halo;
+    private final ModelPart cape;
+
     public BossOscuridadModel(ModelPart root) {
         super(root);
+        this.legL = root.getChild("leg_l");
+        this.legR = root.getChild("leg_r");
+        this.torso = root.getChild("torso");
+        this.armL = root.getChild("arm_l");
+        this.sword = this.armL.getChild("sword");
+        this.armR = root.getChild("arm_r");
+        this.head = root.getChild("head");
+        this.halo = root.getChild("halo");
+        this.cape = root.getChild("cape");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -249,5 +268,10 @@ public class BossOscuridadModel extends EntityModel<LivingEntityRenderState> {
         );
 
         return TexturedModelData.of(modelData, 1024, 1024);
+    }
+
+    @Override
+    public void setAngles(LivingEntityRenderState state) {
+        super.setAngles(state);
     }
 }
