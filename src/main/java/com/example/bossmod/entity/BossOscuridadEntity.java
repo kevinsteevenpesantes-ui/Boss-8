@@ -1,5 +1,7 @@
-package com.example.bossmod.entity; // TODO: cambia al package real de tu mod
+package com.example.bossmod.entity;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -8,10 +10,10 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -27,38 +29,21 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-import java.util.HashSet;
-import java.util.Set;
-
-/**
- * Boss Oscuridad (espada gigante) - Minecraft 1.21.4, Fabric, mappings Yarn.
- *
- * Ataques:
- *  - TAJO  : corte horizontal en arco frontal (rápido, alcance largo).
- *  - GOLPE : espadazo vertical con onda expansiva 360° y empujón hacia arriba.
- *  - ONDA  : onda oscura a distancia en línea recta (da efecto Oscuridad).
- *  - GIRO  : giro con la espada, 3 pulsos de daño 360° (solo en fase 2).
- *
- * Fase 2 (menos del 50% de vida): más rápido, más daño, ataques con menos espera.
- *
- * Para el renderer/animación de Blockbench usa getEstadoAtaque() y getTicksAnimacion().
- */
 public class BossOscuridadEntity extends HostileEntity {
 
-    // ====================== AJUSTES (cámbialos a tu gusto) ======================
-    // Recuerda: 2 de daño = 1 corazón.
+    // ====================== AJUSTES ======================
     private static final double VIDA            = 600.0;
     private static final double VELOCIDAD       = 0.26;
-    private static final float  DANO_TAJO       = 16f;   // 8 corazones
-    private static final float  DANO_GOLPE      = 24f;   // 12 corazones
-    private static final float  DANO_ONDA       = 14f;   // 7 corazones
-    private static final float  DANO_GIRO       = 10f;   // 5 corazones por pulso
+    private static final float  DANO_TAJO       = 16f;
+    private static final float  DANO_GOLPE      = 24f;
+    private static final float  DANO_ONDA       = 14f;
+    private static final float  DANO_GIRO       = 10f;
     private static final double ALCANCE_TAJO    = 10.0;
     private static final double ALCANCE_GOLPE   = 11.0;
     private static final double ALCANCE_GIRO    = 12.0;
     private static final double LARGO_ONDA      = 30.0;
     private static final float  MULT_FASE_2     = 1.35f;
-    // ============================================================================
+    // =====================================================
 
     private static final TrackedData<Integer> ESTADO_ATAQUE =
             DataTracker.registerData(BossOscuridadEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -89,7 +74,6 @@ public class BossOscuridadEntity extends HostileEntity {
     private boolean enfurecido = false;
     private Vec3d caraAlObjetivo = new Vec3d(0, 0, 1);
 
-    // Solo cliente: para animar
     private int ultimoEstadoCliente = 0;
     private int ticksAnimacionCliente = 0;
 
@@ -122,9 +106,6 @@ public class BossOscuridadEntity extends HostileEntity {
         builder.add(ESTADO_ATAQUE, 0);
     }
 
-    // ============================= Getters para el renderer =============================
-
-    /** 0 = nada, 1 = tajo, 2 = golpe, 3 = onda, 4 = giro. */
     public int getEstadoAtaque() {
         return this.dataTracker.get(ESTADO_ATAQUE);
     }
@@ -133,12 +114,9 @@ public class BossOscuridadEntity extends HostileEntity {
         return Ataque.porId(getEstadoAtaque());
     }
 
-    /** Ticks transcurridos desde que empezó el ataque actual (válido en el cliente). */
     public int getTicksAnimacion() {
         return ticksAnimacionCliente;
     }
-
-    // ================================== Lógica principal ==================================
 
     @Override
     public void tick() {
@@ -174,7 +152,6 @@ public class BossOscuridadEntity extends HostileEntity {
 
         this.getLookControl().lookAt(objetivo, 30.0f, 30.0f);
 
-        // --- Sin ataque: perseguir y elegir el siguiente ---
         if (ataque == Ataque.NINGUNO) {
             double dist = Math.sqrt(this.squaredDistanceTo(objetivo));
             if (cooldown > 0) cooldown--;
@@ -190,13 +167,12 @@ public class BossOscuridadEntity extends HostileEntity {
                 if (elegido != null) {
                     empezarAtaque(world, elegido, objetivo);
                 } else {
-                    cooldown = 10; // sigue persiguiendo un poco más
+                    cooldown = 10;
                 }
             }
             return;
         }
 
-        // --- Atacando: se queda quieto y ejecuta el ataque ---
         this.getNavigation().stop();
         ticksAtaque++;
 
@@ -245,9 +221,6 @@ public class BossOscuridadEntity extends HostileEntity {
                 getX(), getY() + getHeight() * 0.5, getZ(), 120, 3.0, 4.0, 3.0, 0.1);
     }
 
-    // ===================================== Ataques =====================================
-
-    /** TAJO: corte horizontal. Golpea en el tick 18. */
     private void ejecutarTajo(ServerWorld world, LivingEntity objetivo) {
         if (ticksAtaque < 18) {
             particulasCarga(world);
@@ -259,7 +232,6 @@ public class BossOscuridadEntity extends HostileEntity {
         }
     }
 
-    /** GOLPE: espadazo vertical con onda expansiva. Golpea en el tick 26. */
     private void ejecutarGolpe(ServerWorld world, LivingEntity objetivo) {
         if (ticksAtaque < 26) {
             particulasCarga(world);
@@ -270,19 +242,17 @@ public class BossOscuridadEntity extends HostileEntity {
                     getX() + caraAlObjetivo.x * 4, getY() + 0.3, getZ() + caraAlObjetivo.z * 4,
                     6, 1.5, 0.2, 1.5, 0.0);
         } else {
-            // anillo que se expande
             double radio = 1.0 + (ticksAtaque - 26) * 0.9;
             if (radio <= ALCANCE_GOLPE) anillo(world, radio);
         }
     }
 
-    /** ONDA: línea de oscuridad hacia el objetivo. Se lanza en el tick 22. */
     private void ejecutarOnda(ServerWorld world, LivingEntity objetivo) {
         if (ticksAtaque < 22) {
             particulasCarga(world);
         } else if (ticksAtaque == 22) {
             actualizarCara(objetivo);
-            Vec3d base = this.getPos().add(0, 1.2, 0);
+            Vec3d base = new Vec3d(this.getX(), this.getY() + 1.2, this.getZ());
             Set<LivingEntity> golpeados = new HashSet<>();
 
             for (int i = 2; i <= (int) LARGO_ONDA; i++) {
@@ -303,7 +273,6 @@ public class BossOscuridadEntity extends HostileEntity {
         }
     }
 
-    /** GIRO (fase 2): 3 pulsos 360° en los ticks 14, 20 y 26. */
     private void ejecutarGiro(ServerWorld world) {
         if (ticksAtaque < 14) {
             particulasCarga(world);
@@ -315,8 +284,6 @@ public class BossOscuridadEntity extends HostileEntity {
         }
     }
 
-    // ===================================== Utilidades =====================================
-
     private float multiplicador() {
         return enfurecido ? MULT_FASE_2 : 1.0f;
     }
@@ -326,17 +293,14 @@ public class BossOscuridadEntity extends HostileEntity {
     }
 
     private void actualizarCara(LivingEntity objetivo) {
-        Vec3d d = objetivo.getPos().subtract(this.getPos());
-        Vec3d plano = new Vec3d(d.x, 0, d.z);
+        double dx = objetivo.getX() - this.getX();
+        double dz = objetivo.getZ() - this.getZ();
+        Vec3d plano = new Vec3d(dx, 0, dz);
         if (plano.lengthSquared() > 1.0E-4) {
             this.caraAlObjetivo = plano.normalize();
         }
     }
 
-    /**
-     * Daña a todos los seres vivos dentro del alcance horizontal.
-     * anguloMedio: 180 = círculo completo; menos = arco frontal (80 -> arco de 160°).
-     */
     private void golpearArea(ServerWorld world, double alcance, double anguloMedio,
                              float dano, double empuje, double empujeArriba, boolean oscuridad) {
         double cosMin = Math.cos(Math.toRadians(anguloMedio));
@@ -409,8 +373,6 @@ public class BossOscuridadEntity extends HostileEntity {
         world.playSound(null, getX(), getY(), getZ(), sonido, SoundCategory.HOSTILE, volumen, tono);
     }
 
-    // ================================== Barra de jefe ==================================
-
     @Override
     public void setCustomName(Text name) {
         super.setCustomName(name);
@@ -434,8 +396,6 @@ public class BossOscuridadEntity extends HostileEntity {
         this.bossBar.clearPlayers();
         super.remove(reason);
     }
-
-    // ================================ Comportamiento general ================================
 
     @Override
     public boolean canImmediatelyDespawn(double distanceSquared) {
@@ -462,20 +422,3 @@ public class BossOscuridadEntity extends HostileEntity {
         return SoundEvents.ENTITY_WARDEN_DEATH;
     }
 }
-
-/*
- * ======================= REGISTRO (ponlo en tu clase de entidades) =======================
- *
- * public static final Identifier ID_BOSS = Identifier.of("tumod", "boss_oscuridad");
- * public static final EntityType<BossOscuridadEntity> BOSS_OSCURIDAD = Registry.register(
- *         Registries.ENTITY_TYPE, ID_BOSS,
- *         EntityType.Builder.create(BossOscuridadEntity::new, SpawnGroup.MONSTER)
- *                 .dimensions(3.0f, 9.0f)   // ajusta al tamaño con el que escales el modelo
- *                 .maxTrackingRange(16)
- *                 .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, ID_BOSS)));
- *
- * // En onInitialize():
- * FabricDefaultAttributeRegistry.register(BOSS_OSCURIDAD, BossOscuridadEntity.createBossAttributes());
- *
- * // Y en el cliente registra tu renderer con el modelo boss_oscuridad.
- */
