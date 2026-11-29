@@ -33,12 +33,12 @@ public class ModEntities {
         MAX_HEALTH_HEARTS.put("boss_oscuridad_phase2", 7000.0);
         MAX_HEALTH_HEARTS.put("boss_oscuridad_phase3", 18000.0);
         MAX_HEALTH_HEARTS.put("mini_boss_oscuro", 250.0);
-        MAX_HEALTH_HEARTS.put("esqueleto_fantasma", 40.0);
-        MAX_HEALTH_HEARTS.put("consumed_skeleton", 48.0);
-        MAX_HEALTH_HEARTS.put("dark_skeleton", 44.0);
+        MAX_HEALTH_HEARTS.put("esqueleto_fantasma", 80.0);
+        MAX_HEALTH_HEARTS.put("consumed_skeleton", 96.0);
+        MAX_HEALTH_HEARTS.put("dark_skeleton", 88.0);
         MAX_HEALTH_HEARTS.put("cobblestone_zombie", 24.0);
-        MAX_HEALTH_HEARTS.put("dark_cobblestone_zombie", 32.0);
-        MAX_HEALTH_HEARTS.put("consumed_zombie", 40.0);
+        MAX_HEALTH_HEARTS.put("dark_cobblestone_zombie", 36.0);
+        MAX_HEALTH_HEARTS.put("consumed_zombie", 50.0);
         MAX_HEALTH_HEARTS.put("arana_cobblestone_sombras", 28.0);
         MAX_HEALTH_HEARTS.put("esquirla_estallante", 16.0);
         MAX_HEALTH_HEARTS.put("mini_creeper_electrico", 12.0);
