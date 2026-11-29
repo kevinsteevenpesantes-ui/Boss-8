@@ -40,67 +40,67 @@ public class ModEntities {
 
     public static final EntityType<ZombieEntity> BOSS_OSCURIDAD = registerEntity(
         "boss_oscuridad",
-        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.9F, 2.4F)
     );
 
     public static final EntityType<ZombieEntity> MINI_BOSS_OSCURO = registerEntity(
         "mini_boss_oscuro",
-        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.75F, 2.1F)
     );
 
     public static final EntityType<SkeletonEntity> ESQUELETO_FANTASMA = registerEntity(
         "esqueleto_fantasma",
-        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<SkeletonEntity>create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
     public static final EntityType<SkeletonEntity> CONSUMED_SKELETON = registerEntity(
         "consumed_skeleton",
-        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<SkeletonEntity>create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
     public static final EntityType<SkeletonEntity> DARK_SKELETON = registerEntity(
         "dark_skeleton",
-        EntityType.Builder.create(SkeletonEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<SkeletonEntity>create(SkeletonEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.99F)
     );
 
     public static final EntityType<ZombieEntity> COBBLESTONE_ZOMBIE = registerEntity(
         "cobblestone_zombie",
-        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
     public static final EntityType<ZombieEntity> DARK_COBBLESTONE_ZOMBIE = registerEntity(
         "dark_cobblestone_zombie",
-        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
     public static final EntityType<ZombieEntity> CONSUMED_ZOMBIE = registerEntity(
         "consumed_zombie",
-        EntityType.Builder.create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.95F)
     );
 
     public static final EntityType<SpiderEntity> ARANA_COBBLESTONE_SOMBRAS = registerEntity(
         "arana_cobblestone_sombras",
-        EntityType.Builder.create(SpiderEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<SpiderEntity>create(SpiderEntity::new, SpawnGroup.MONSTER)
             .dimensions(1.4F, 0.9F)
     );
 
     public static final EntityType<CreeperEntity> ESQUIRLA_ESTALLANTE = registerEntity(
         "esquirla_estallante",
-        EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<CreeperEntity>create(CreeperEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.6F, 1.7F)
     );
 
     public static final EntityType<CreeperEntity> MINI_CREEPER_ELECTRICO = registerEntity(
         "mini_creeper_electrico",
-        EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<CreeperEntity>create(CreeperEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.45F, 1.1F)
     );
 
