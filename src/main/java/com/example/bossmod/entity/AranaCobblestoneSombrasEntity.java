@@ -1,20 +1,79 @@
 package com.example.bossmod.entity;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class AranaCobblestoneSombrasEntity {
-    public static final double ELEVATED_DAMAGE_HEARTS = 2.5;
-    public static final int FIRE_SECONDS = 4;
-    public static final int MILD_WITHER_AMPLIFIER = 0;
-    private final Set<UUID> previouslyAttackedPlayers = new HashSet<>();
+public class AranaCobblestoneSombrasEntity extends SpiderEntity {
+    private int cooldownTelarana = 60;
 
-    public void recordAttackedPlayer(UUID playerId) {
-        previouslyAttackedPlayers.add(playerId);
+    public AranaCobblestoneSombrasEntity(EntityType<? extends SpiderEntity> type, World world) {
+        super(type, world);
+        this.experiencePoints = 18;
     }
 
-    public Set<UUID> getPreviouslyAttackedPlayers() {
-        return previouslyAttackedPlayers;
+    public static DefaultAttributeContainer.Builder createAttributes() {
+        return SpiderEntity.createSpiderAttributes()
+            .add(EntityAttributes.MAX_HEALTH, 28.0)
+            .add(EntityAttributes.MOVEMENT_SPEED, 0.35)
+            .add(EntityAttributes.ATTACK_DAMAGE, 5.0)
+            .add(EntityAttributes.FOLLOW_RANGE, 36.0);
+    }
+
+    @Override
+    protected void initGoals() {
+        this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(1, new MeleeAttackGoal(this, 1.5, false));
+        this.goalSelector.add(2, new LookAtEntityGoal(this, PlayerEntity.class, 24.0f));
+        this.targetSelector.add(1, new RevengeGoal(this));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getWorld().isClient || !(this.getWorld() instanceof ServerWorld world)) return;
+
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive()) {
+            if (cooldownTelarana > 0) {
+                cooldownTelarana--;
+            } else {
+                colocarTelaranaEn(world, target.getBlockPos());
+                cooldownTelarana = 70;
+            }
+        }
+    }
+
+    private void colocarTelaranaEn(ServerWorld world, BlockPos pos) {
+        if (world.getBlockState(pos).isReplaceable()) {
+            world.setBlockState(pos, Blocks.COBWEB.getDefaultState());
+        }
+    }
+
+    @Override
+    public boolean tryAttack(ServerWorld world, Entity target) {
+        boolean hit = target.damage(world, this.getDamageSources().mobAttack(this), 5.0f);
+        if (hit && target instanceof LivingEntity living) {
+            living.setOnFireFor(4);
+            living.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 0));
+            colocarTelaranaEn(world, living.getBlockPos());
+        }
+        return hit;
     }
 }
