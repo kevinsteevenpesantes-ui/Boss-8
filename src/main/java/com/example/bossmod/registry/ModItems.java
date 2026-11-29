@@ -40,52 +40,48 @@ public class ModItems {
 
     // Sustituye cada EntityType por el EntityType<? extends MobEntity> registrado en ModEntities
     public static final Item BOSS_OSCURIDAD_SPAWN_EGG = registerSpawnEgg(
-        "boss_oscuridad_spawn_egg", EntityType.ZOMBIE, 0x201434, 0x9B2DEB
+        "boss_oscuridad_spawn_egg", EntityType.ZOMBIE
     );
     public static final Item MINI_BOSS_OSCURO_SPAWN_EGG = registerSpawnEgg(
-        "mini_boss_oscuro_spawn_egg", EntityType.ZOMBIE, 0x2D2341, 0x7841C3
+        "mini_boss_oscuro_spawn_egg", EntityType.ZOMBIE
     );
     public static final Item ESQUELETO_FANTASMA_SPAWN_EGG = registerSpawnEgg(
-        "esqueleto_fantasma_spawn_egg", EntityType.SKELETON, 0xD7EEFF, 0x6EE6FF
+        "esqueleto_fantasma_spawn_egg", EntityType.SKELETON
     );
     public static final Item CONSUMED_SKELETON_SPAWN_EGG = registerSpawnEgg(
-        "consumed_skeleton_spawn_egg", EntityType.SKELETON, 0x465541, 0x91D24B
+        "consumed_skeleton_spawn_egg", EntityType.SKELETON
     );
     public static final Item DARK_SKELETON_SPAWN_EGG = registerSpawnEgg(
-        "dark_skeleton_spawn_egg", EntityType.SKELETON, 0x32323A, 0xB9B9CD
+        "dark_skeleton_spawn_egg", EntityType.SKELETON
     );
     public static final Item COBBLESTONE_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "cobblestone_zombie_spawn_egg", EntityType.ZOMBIE, 0x737373, 0x5A9155
+        "cobblestone_zombie_spawn_egg", EntityType.ZOMBIE
     );
     public static final Item DARK_COBBLESTONE_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "dark_cobblestone_zombie_spawn_egg", EntityType.ZOMBIE, 0x3E3E48, 0x8737A5
+        "dark_cobblestone_zombie_spawn_egg", EntityType.ZOMBIE
     );
     public static final Item CONSUMED_ZOMBIE_SPAWN_EGG = registerSpawnEgg(
-        "consumed_zombie_spawn_egg", EntityType.ZOMBIE, 0x415F3C, 0xAFE141
+        "consumed_zombie_spawn_egg", EntityType.ZOMBIE
     );
     public static final Item ARANA_COBBLESTONE_SOMBRAS_SPAWN_EGG = registerSpawnEgg(
-        "arana_cobblestone_sombras_spawn_egg", EntityType.SPIDER, 0x373441, 0xD22D41
+        "arana_cobblestone_sombras_spawn_egg", EntityType.SPIDER
     );
     public static final Item ESQUIRLA_ESTALLANTE_SPAWN_EGG = registerSpawnEgg(
-        "esquirla_estallante_spawn_egg", EntityType.CREEPER, 0xC34B2D, 0xFFC337
+        "esquirla_estallante_spawn_egg", EntityType.CREEPER
     );
     public static final Item MINI_CREEPER_ELECTRICO_SPAWN_EGG = registerSpawnEgg(
-        "mini_creeper_electrico_spawn_egg", EntityType.CREEPER, 0x3791B9, 0x82EBFF
+        "mini_creeper_electrico_spawn_egg", EntityType.CREEPER
     );
 
     private static RegistryKey<Item> itemKey(String path) {
         return RegistryKey.of(RegistryKeys.ITEM, Identifier.of(BossMod.MOD_ID, path));
     }
 
-    private static <T extends MobEntity> Item registerSpawnEgg(
-        String path, EntityType<T> type, int primaryColor, int secondaryColor
-    ) {
+    private static <T extends MobEntity> Item registerSpawnEgg(String path, EntityType<T> type) {
         return registerItem(
             path,
             new SpawnEggItem(
                 type,
-                primaryColor,
-                secondaryColor,
                 new Item.Settings().registryKey(itemKey(path))
             )
         );
