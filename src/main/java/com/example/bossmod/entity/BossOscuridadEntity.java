@@ -1,9 +1,14 @@
 package com.example.bossmod.entity;
 
+import com.example.bossmod.registry.ModEntities;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -31,23 +36,33 @@ import net.minecraft.world.World;
 
 public class BossOscuridadEntity extends HostileEntity {
 
-    private static final double VIDA            = 600.0;
-    private static final double VELOCIDAD       = 0.26;
-    private static final float  DANO_TAJO       = 16f;
-    private static final float  DANO_GOLPE      = 24f;
-    private static final float  DANO_ONDA       = 14f;
-    private static final float  DANO_GIRO       = 10f;
-    private static final double ALCANCE_TAJO    = 10.0;
-    private static final double ALCANCE_GOLPE   = 11.0;
-    private static final double ALCANCE_GIRO    = 12.0;
-    private static final double LARGO_ONDA      = 30.0;
-    private static final float  MULT_FASE_2     = 1.35f;
+    // Fases de vida solicitadas: Fase 1 (3000), Fase 2 (7000), Fase 3 (18000)
+    public static final double VIDA_FASE_1 = 3000.0;
+    public static final double VIDA_FASE_2 = 7000.0;
+    public static final double VIDA_FASE_3 = 18000.0;
+
+    private static final double VELOCIDAD       = 0.31;
+    // Ataques 3 veces más fuertes que los valores base anteriores
+    private static final float  DANO_TAJO       = 48f;
+    private static final float  DANO_GOLPE      = 72f;
+    private static final float  DANO_ONDA       = 42f;
+    private static final float  DANO_GIRO       = 30f;
+
+    // Distancias solicitadas: hasta 50 bloques de radio cerca, hasta 300 bloques a distancia
+    private static final double ALCANCE_CERCA   = 50.0;
+    private static final double LARGO_ONDA      = 300.0;
+    private static final float  MULT_FASE_2     = 1.25f;
+    private static final float  MULT_FASE_3     = 1.55f;
 
     private static final TrackedData<Integer> ESTADO_ATAQUE =
             DataTracker.registerData(BossOscuridadEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> FASE_ACTUAL =
+            DataTracker.registerData(BossOscuridadEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Boolean> CANSADO_ESBIRROS =
+            DataTracker.registerData(BossOscuridadEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     public enum Ataque {
-        NINGUNO(0, 0), TAJO(1, 28), GOLPE(2, 42), ONDA(3, 36), GIRO(4, 40);
+        NINGUNO(0, 0), TAJO(1, 20), GOLPE(2, 30), ONDA(3, 26), GIRO(4, 28);
 
         public final int id;
         public final int duracion;
@@ -64,12 +79,17 @@ public class BossOscuridadEntity extends HostileEntity {
     }
 
     private final ServerBossBar bossBar = new ServerBossBar(
-            this.getDisplayName(), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
+            Text.literal("Boss de la Oscuridad - Fase 1"), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
 
     private Ataque ataque = Ataque.NINGUNO;
     private int ticksAtaque = 0;
-    private int cooldown = 60;
-    private boolean enfurecido = false;
+    private int cooldown = 32;
+    private int cooldownInvocacion = 260;
+    private int faseInterna = 1;
+    private boolean fase2Iniciada = false;
+    private boolean fase3Iniciada = false;
+    private boolean cansadoPorEsbirros = false;
+    private final List<UUID> esbirrosVivos = new ArrayList<>();
     private Vec3d caraAlObjetivo = new Vec3d(0, 0, 1);
 
     private int ultimoEstadoCliente = 0;
@@ -77,24 +97,24 @@ public class BossOscuridadEntity extends HostileEntity {
 
     public BossOscuridadEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
-        this.experiencePoints = 500;
+        this.experiencePoints = 2500;
         this.setPersistent();
     }
 
     public static DefaultAttributeContainer.Builder createBossAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, VIDA)
+                .add(EntityAttributes.MAX_HEALTH, VIDA_FASE_1)
                 .add(EntityAttributes.MOVEMENT_SPEED, VELOCIDAD)
-                .add(EntityAttributes.ATTACK_DAMAGE, 16.0)
-                .add(EntityAttributes.FOLLOW_RANGE, 64.0)
+                .add(EntityAttributes.ATTACK_DAMAGE, DANO_TAJO)
+                .add(EntityAttributes.FOLLOW_RANGE, 300.0)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 1.0)
-                .add(EntityAttributes.ARMOR, 10.0)
-                .add(EntityAttributes.STEP_HEIGHT, 2.0);
+                .add(EntityAttributes.ARMOR, 14.0)
+                .add(EntityAttributes.STEP_HEIGHT, 3.0);
     }
 
     @Override
     protected void initGoals() {
-        this.targetSelector.add(1, new RevengeGoal(this));
+        this.targetSelector.add(1, new RevengeGoal(this, PlayerEntity.class));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 
@@ -102,10 +122,20 @@ public class BossOscuridadEntity extends HostileEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(ESTADO_ATAQUE, 0);
+        builder.add(FASE_ACTUAL, 1);
+        builder.add(CANSADO_ESBIRROS, false);
     }
 
     public int getEstadoAtaque() {
         return this.dataTracker.get(ESTADO_ATAQUE);
+    }
+
+    public int getFaseActual() {
+        return this.dataTracker.get(FASE_ACTUAL);
+    }
+
+    public boolean isCansadoPorEsbirros() {
+        return this.dataTracker.get(CANSADO_ESBIRROS);
     }
 
     public Ataque getAtaqueActual() {
@@ -133,13 +163,104 @@ public class BossOscuridadEntity extends HostileEntity {
 
         if (this.getWorld() instanceof ServerWorld world) {
             logicaServidor(world);
-            bossBar.setPercent(this.getHealth() / this.getMaxHealth());
+            bossBar.setPercent(Math.max(0.0f, Math.min(1.0f, this.getHealth() / this.getMaxHealth())));
+        }
+    }
+
+    private void verificarFases(ServerWorld world) {
+        if (faseInterna == 1 && this.getHealth() <= 1.0f && !fase2Iniciada) {
+            fase2Iniciada = true;
+            faseInterna = 2;
+            this.dataTracker.set(FASE_ACTUAL, 2);
+            var maxHp = this.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+            if (maxHp != null) maxHp.setBaseValue(VIDA_FASE_2);
+            this.setHealth((float) VIDA_FASE_2);
+            this.bossBar.setName(Text.literal("Boss de la Oscuridad - Fase 2"));
+            this.bossBar.setColor(BossBar.Color.PINK);
+            sonido(world, SoundEvents.ENTITY_WITHER_SPAWN, 2.0f, 0.65f);
+            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 4.0, getZ(), 220, 6.0, 6.0, 6.0, 0.15);
+        } else if (faseInterna == 2 && this.getHealth() <= 1.0f && !fase3Iniciada) {
+            fase3Iniciada = true;
+            faseInterna = 3;
+            this.dataTracker.set(FASE_ACTUAL, 3);
+            var maxHp = this.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+            if (maxHp != null) maxHp.setBaseValue(VIDA_FASE_3);
+            this.setHealth((float) VIDA_FASE_3);
+            var vel = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+            if (vel != null) vel.setBaseValue(VELOCIDAD * 1.25);
+            this.bossBar.setName(Text.literal("Boss de la Oscuridad - Fase 3"));
+            this.bossBar.setColor(BossBar.Color.RED);
+            sonido(world, SoundEvents.ENTITY_WITHER_SPAWN, 2.5f, 0.5f);
+            world.spawnParticles(ParticleTypes.DRAGON_BREATH, getX(), getY() + 5.0, getZ(), 320, 8.0, 7.0, 8.0, 0.2);
+        }
+    }
+
+    private void actualizarEstadoEsbirros(ServerWorld world) {
+        esbirrosVivos.removeIf(uuid -> {
+            var ent = world.getEntity(uuid);
+            return ent == null || !ent.isAlive();
+        });
+
+        if (cansadoPorEsbirros) {
+            this.getNavigation().stop();
+            this.setVelocity(0, this.getVelocity().y, 0);
+            if (this.age % 6 == 0) {
+                world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + 3.0, getZ(), 14, 2.5, 2.5, 2.5, 0.04);
+            }
+            if (esbirrosVivos.isEmpty()) {
+                cansadoPorEsbirros = false;
+                this.dataTracker.set(CANSADO_ESBIRROS, false);
+                cooldown = 18;
+            }
+        }
+    }
+
+    private void spawnearOleadaEsqueletos(ServerWorld world) {
+        // 30 de cada tipo de esqueleto = 90 esqueletos por oleada
+        for (int i = 0; i < 30; i++) {
+            invocarEsbirro(world, ModEntities.ESQUELETO_FANTASMA);
+            invocarEsbirro(world, ModEntities.CONSUMED_SKELETON);
+            invocarEsbirro(world, ModEntities.DARK_SKELETON);
+        }
+        cansadoPorEsbirros = true;
+        this.dataTracker.set(CANSADO_ESBIRROS, true);
+        ataque = Ataque.NINGUNO;
+        this.dataTracker.set(ESTADO_ATAQUE, 0);
+        sonido(world, SoundEvents.ENTITY_WARDEN_ROAR, 2.0f, 0.55f);
+    }
+
+    private void invocarEsbirro(ServerWorld world, EntityType<? extends HostileEntity> tipo) {
+        HostileEntity mob = tipo.create(world, SpawnReason.MOB_SUMMONED);
+        if (mob != null) {
+            double ang = this.random.nextDouble() * Math.PI * 2.0;
+            double rad = 4.0 + this.random.nextDouble() * 14.0;
+            mob.refreshPositionAfterTeleport(
+                this.getX() + Math.cos(ang) * rad,
+                this.getY(),
+                this.getZ() + Math.sin(ang) * rad
+            );
+            if (this.getTarget() instanceof PlayerEntity player) {
+                mob.setTarget(player);
+            }
+            world.spawnEntity(mob);
+            esbirrosVivos.add(mob.getUuid());
         }
     }
 
     private void logicaServidor(ServerWorld world) {
-        if (!enfurecido && this.getHealth() < this.getMaxHealth() * 0.5f) {
-            enfurecer(world);
+        verificarFases(world);
+        actualizarEstadoEsbirros(world);
+
+        if (cansadoPorEsbirros) {
+            return;
+        }
+
+        if (cooldownInvocacion > 0) {
+            cooldownInvocacion--;
+        } else {
+            cooldownInvocacion = 340;
+            spawnearOleadaEsqueletos(world);
+            return;
         }
 
         LivingEntity objetivo = this.getTarget();
@@ -148,14 +269,14 @@ public class BossOscuridadEntity extends HostileEntity {
             return;
         }
 
-        this.getLookControl().lookAt(objetivo, 30.0f, 30.0f);
+        this.getLookControl().lookAt(objetivo, 45.0f, 45.0f);
 
         if (ataque == Ataque.NINGUNO) {
             double dist = Math.sqrt(this.squaredDistanceTo(objetivo));
             if (cooldown > 0) cooldown--;
 
-            if (dist > ALCANCE_TAJO * 0.7) {
-                this.getNavigation().startMovingTo(objetivo, enfurecido ? 1.25 : 1.0);
+            if (dist > 14.0) {
+                this.getNavigation().startMovingTo(objetivo, 1.35);
             } else {
                 this.getNavigation().stop();
             }
@@ -165,7 +286,7 @@ public class BossOscuridadEntity extends HostileEntity {
                 if (elegido != null) {
                     empezarAtaque(world, elegido, objetivo);
                 } else {
-                    cooldown = 10;
+                    cooldown = 8;
                 }
             }
             return;
@@ -188,9 +309,9 @@ public class BossOscuridadEntity extends HostileEntity {
     }
 
     private Ataque elegirAtaque(double dist) {
-        if (enfurecido && this.random.nextInt(4) == 0 && dist < ALCANCE_GIRO) return Ataque.GIRO;
-        if (dist > 16.0) return Ataque.ONDA;
-        if (dist > 10.0) return this.random.nextInt(3) == 0 ? Ataque.ONDA : null;
+        if (dist > ALCANCE_CERCA) return Ataque.ONDA;
+        if (faseInterna >= 2 && this.random.nextInt(4) == 0) return Ataque.GIRO;
+        if (dist > 28.0 && this.random.nextInt(3) == 0) return Ataque.ONDA;
         return this.random.nextInt(100) < 55 ? Ataque.TAJO : Ataque.GOLPE;
     }
 
@@ -199,91 +320,90 @@ public class BossOscuridadEntity extends HostileEntity {
         this.ticksAtaque = 0;
         this.dataTracker.set(ESTADO_ATAQUE, nuevo.id);
         actualizarCara(objetivo);
-        sonido(world, SoundEvents.ENTITY_WARDEN_ROAR, 1.2f, 0.7f);
+        sonido(world, SoundEvents.ENTITY_WARDEN_ROAR, 1.5f, 0.7f);
     }
 
     private void terminarAtaque(boolean conCooldown) {
         this.ataque = Ataque.NINGUNO;
         this.ticksAtaque = 0;
         this.dataTracker.set(ESTADO_ATAQUE, 0);
-        this.cooldown = conCooldown ? (enfurecido ? 20 : 45 + this.random.nextInt(20)) : 30;
-    }
-
-    private void enfurecer(ServerWorld world) {
-        this.enfurecido = true;
-        var vel = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
-        if (vel != null) vel.setBaseValue(VELOCIDAD * 1.25);
-        this.bossBar.setColor(BossBar.Color.RED);
-        sonido(world, SoundEvents.ENTITY_WITHER_SPAWN, 1.5f, 0.6f);
-        world.spawnParticles(ParticleTypes.SQUID_INK,
-                getX(), getY() + getHeight() * 0.5, getZ(), 120, 3.0, 4.0, 3.0, 0.1);
+        int baseCd = faseInterna == 3 ? 12 : (faseInterna == 2 ? 18 : 24);
+        this.cooldown = conCooldown ? baseCd : 20;
     }
 
     private void ejecutarTajo(ServerWorld world, LivingEntity objetivo) {
-        if (ticksAtaque < 18) {
+        if (ticksAtaque < 12) {
             particulasCarga(world);
-        } else if (ticksAtaque == 18) {
+        } else if (ticksAtaque == 12) {
             actualizarCara(objetivo);
-            golpearArea(world, ALCANCE_TAJO, 80, DANO_TAJO, 1.6, 0.35, false);
-            particulasArco(world, ALCANCE_TAJO, 80);
-            sonido(world, SoundEvents.ENTITY_IRON_GOLEM_ATTACK, 1.5f, 0.5f);
+            golpearArea(world, ALCANCE_CERCA, 110, DANO_TAJO, 2.4, 0.65, true);
+            particulasArco(world, ALCANCE_CERCA, 110);
+            sonido(world, SoundEvents.ENTITY_IRON_GOLEM_ATTACK, 2.0f, 0.5f);
         }
     }
 
     private void ejecutarGolpe(ServerWorld world, LivingEntity objetivo) {
-        if (ticksAtaque < 26) {
+        if (ticksAtaque < 18) {
             particulasCarga(world);
-        } else if (ticksAtaque == 26) {
-            golpearArea(world, ALCANCE_GOLPE, 180, DANO_GOLPE, 2.0, 0.7, false);
-            sonido(world, SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, 2.0f, 0.5f);
-            world.spawnParticles(ParticleTypes.EXPLOSION,
-                    getX() + caraAlObjetivo.x * 4, getY() + 0.3, getZ() + caraAlObjetivo.z * 4,
-                    6, 1.5, 0.2, 1.5, 0.0);
+        } else if (ticksAtaque == 18) {
+            actualizarCara(objetivo);
+            golpearArea(world, ALCANCE_CERCA, 180, DANO_GOLPE, 3.0, 1.1, true);
+            sonido(world, SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, 2.5f, 0.45f);
+            for (double r = 6.0; r <= ALCANCE_CERCA; r += 8.0) {
+                anillo(world, r);
+            }
         } else {
-            double radio = 1.0 + (ticksAtaque - 26) * 0.9;
-            if (radio <= ALCANCE_GOLPE) anillo(world, radio);
+            double radio = 4.0 + (ticksAtaque - 18) * 4.0;
+            if (radio <= ALCANCE_CERCA) anillo(world, radio);
         }
     }
 
     private void ejecutarOnda(ServerWorld world, LivingEntity objetivo) {
-        if (ticksAtaque < 22) {
+        if (ticksAtaque < 14) {
             particulasCarga(world);
-        } else if (ticksAtaque == 22) {
+        } else if (ticksAtaque == 14) {
             actualizarCara(objetivo);
-            Vec3d base = new Vec3d(this.getX(), this.getY() + 1.2, this.getZ());
+            Vec3d base = new Vec3d(this.getX(), this.getY() + 2.5, this.getZ());
             Set<LivingEntity> golpeados = new HashSet<>();
 
-            for (int i = 2; i <= (int) LARGO_ONDA; i++) {
+            for (int i = 3; i <= (int) LARGO_ONDA; i += 2) {
                 Vec3d p = base.add(caraAlObjetivo.multiply(i));
-                world.spawnParticles(ParticleTypes.SQUID_INK, p.x, p.y + 0.5, p.z, 6, 0.5, 0.5, 0.5, 0.02);
-                world.spawnParticles(ParticleTypes.PORTAL, p.x, p.y + 0.8, p.z, 8, 0.6, 0.8, 0.6, 0.4);
+                if (i % 6 == 0) {
+                    world.spawnParticles(ParticleTypes.SQUID_INK, p.x, p.y + 1.0, p.z, 10, 1.2, 1.2, 1.2, 0.05);
+                    world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + 1.2, p.z, 8, 1.0, 1.2, 1.0, 0.08);
+                }
 
-                Box caja = new Box(p.x - 1.3, p.y - 1.0, p.z - 1.3, p.x + 1.3, p.y + 3.0, p.z + 1.3);
+                Box caja = new Box(p.x - 2.5, p.y - 2.0, p.z - 2.5, p.x + 2.5, p.y + 5.0, p.z + 2.5);
                 for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, caja, this::esVictima)) {
                     if (!golpeados.add(e)) continue;
                     if (e.damage(world, this.getDamageSources().mobAttack(this), DANO_ONDA * multiplicador())) {
-                        e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0));
-                        e.takeKnockback(1.0, this.getX() - e.getX(), this.getZ() - e.getZ());
+                        e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 160, 1));
+                        e.takeKnockback(1.8, this.getX() - e.getX(), this.getZ() - e.getZ());
                     }
                 }
             }
-            sonido(world, SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 2.0f, 0.7f);
+            sonido(world, SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 2.5f, 0.65f);
         }
     }
 
     private void ejecutarGiro(ServerWorld world) {
-        if (ticksAtaque < 14) {
+        if (ticksAtaque < 10) {
             particulasCarga(world);
-        } else if (ticksAtaque == 14 || ticksAtaque == 20 || ticksAtaque == 26) {
-            golpearArea(world, ALCANCE_GIRO, 180, DANO_GIRO, 1.4, 0.3, false);
-            anillo(world, ALCANCE_GIRO * 0.5);
-            anillo(world, ALCANCE_GIRO);
-            sonido(world, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 2.0f, 0.4f);
+        } else if (ticksAtaque == 10 || ticksAtaque == 16 || ticksAtaque == 22) {
+            golpearArea(world, ALCANCE_CERCA, 180, DANO_GIRO, 2.2, 0.55, true);
+            anillo(world, ALCANCE_CERCA * 0.35);
+            anillo(world, ALCANCE_CERCA * 0.7);
+            anillo(world, ALCANCE_CERCA);
+            sonido(world, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 2.5f, 0.4f);
         }
     }
 
     private float multiplicador() {
-        return enfurecido ? MULT_FASE_2 : 1.0f;
+        return switch (faseInterna) {
+            case 2 -> MULT_FASE_2;
+            case 3 -> MULT_FASE_3;
+            default -> 1.0f;
+        };
     }
 
     private boolean esVictima(LivingEntity e) {
@@ -302,7 +422,7 @@ public class BossOscuridadEntity extends HostileEntity {
     private void golpearArea(ServerWorld world, double alcance, double anguloMedio,
                              float dano, double empuje, double empujeArriba, boolean oscuridad) {
         double cosMin = Math.cos(Math.toRadians(anguloMedio));
-        Box caja = this.getBoundingBox().expand(alcance, 4.0, alcance);
+        Box caja = this.getBoundingBox().expand(alcance, 12.0, alcance);
 
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, caja, this::esVictima)) {
             double dx = e.getX() - this.getX();
@@ -322,7 +442,7 @@ public class BossOscuridadEntity extends HostileEntity {
                     e.velocityModified = true;
                 }
                 if (oscuridad) {
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0));
                 }
             }
         }
@@ -330,34 +450,33 @@ public class BossOscuridadEntity extends HostileEntity {
 
     private void particulasCarga(ServerWorld world) {
         world.spawnParticles(ParticleTypes.PORTAL,
-                getX(), getY() + getHeight() * 0.5, getZ(), 8, 1.8, 2.5, 1.8, 0.3);
-        if (ticksAtaque % 4 == 0) {
-            world.spawnParticles(ParticleTypes.SQUID_INK,
-                    getX(), getY() + 1.0, getZ(), 5, 1.2, 0.3, 1.2, 0.02);
-        }
+                getX(), getY() + getHeight() * 0.45, getZ(), 22, 3.5, 4.5, 3.5, 0.35);
+        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                getX(), getY() + 2.5, getZ(), 10, 2.5, 2.0, 2.5, 0.08);
     }
 
     private void particulasArco(ServerWorld world, double alcance, double anguloMedio) {
-        for (double ang = -anguloMedio; ang <= anguloMedio; ang += 10) {
+        for (double ang = -anguloMedio; ang <= anguloMedio; ang += 12) {
             Vec3d dir = rotarY(caraAlObjetivo, ang);
-            for (double r = 3; r <= alcance; r += 3) {
+            for (double r = 6; r <= alcance; r += 8) {
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK,
-                        getX() + dir.x * r, getY() + 1.5, getZ() + dir.z * r, 1, 0, 0, 0, 0);
+                        getX() + dir.x * r, getY() + 2.5, getZ() + dir.z * r, 2, 0.4, 0.4, 0.4, 0.0);
                 world.spawnParticles(ParticleTypes.SQUID_INK,
-                        getX() + dir.x * r, getY() + 1.0, getZ() + dir.z * r, 3, 0.2, 0.2, 0.2, 0.02);
+                        getX() + dir.x * r, getY() + 1.5, getZ() + dir.z * r, 5, 0.6, 0.6, 0.6, 0.04);
             }
         }
     }
 
     private void anillo(ServerWorld world, double radio) {
-        for (int ang = 0; ang < 360; ang += 15) {
+        int paso = radio > 25 ? 20 : 12;
+        for (int ang = 0; ang < 360; ang += paso) {
             double rad = Math.toRadians(ang);
             world.spawnParticles(ParticleTypes.SQUID_INK,
-                    getX() + Math.cos(rad) * radio, getY() + 0.2, getZ() + Math.sin(rad) * radio,
-                    2, 0.1, 0.1, 0.1, 0.02);
-            world.spawnParticles(ParticleTypes.REVERSE_PORTAL,
                     getX() + Math.cos(rad) * radio, getY() + 0.4, getZ() + Math.sin(rad) * radio,
-                    1, 0.1, 0.2, 0.1, 0.05);
+                    3, 0.3, 0.3, 0.3, 0.03);
+            world.spawnParticles(ParticleTypes.REVERSE_PORTAL,
+                    getX() + Math.cos(rad) * radio, getY() + 1.2, getZ() + Math.sin(rad) * radio,
+                    2, 0.3, 0.5, 0.3, 0.06);
         }
     }
 
