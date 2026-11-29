@@ -30,8 +30,9 @@ public class BossOscuridadRenderer extends MobEntityRenderer<BossOscuridadEntity
 
     @Override
     protected void scale(LivingEntityRenderState state, MatrixStack matrices) {
-        float escala = 0.5f;
+        float escala = 0.45f;
         matrices.scale(escala, escala, escala);
+        matrices.translate(0.0, -0.35, 0.0);
         super.scale(state, matrices);
     }
 
