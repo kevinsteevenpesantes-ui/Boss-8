@@ -1,7 +1,9 @@
 package com.example.bossmod.entity;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 public class BossOscuridadEntity {
@@ -23,7 +25,7 @@ public class BossOscuridadEntity {
     private int phase = 1;
     private double currentHearts = PHASE_1_HEARTS;
     private boolean exhaustedWaitingForMinions = false;
-    private final List<UUID> activeMinionIds = new ArrayList<>();
+    private final Set<UUID> activeMinionIds = new LinkedHashSet<>();
     private String currentAnimation = "idle_void_aura";
     private String currentSpecialAttack = "none";
 
@@ -36,26 +38,35 @@ public class BossOscuridadEntity {
     }
 
     public void updatePhaseFromHearts() {
-        if (currentHearts <= PHASE_1_HEARTS && phase < 1) {
-            phase = 1;
-        } else if (currentHearts > PHASE_1_HEARTS && currentHearts <= PHASE_2_HEARTS) {
-            phase = 2;
-        } else if (currentHearts > PHASE_2_HEARTS) {
+        if (currentHearts > PHASE_2_HEARTS) {
             phase = 3;
+        } else if (currentHearts > PHASE_1_HEARTS) {
+            phase = 2;
+        } else {
+            phase = 1;
         }
     }
 
     public void summonSkeletonLegion(List<UUID> spawnedSkeletonIds) {
         activeMinionIds.clear();
-        activeMinionIds.addAll(spawnedSkeletonIds);
+        if (spawnedSkeletonIds != null) {
+            for (UUID id : spawnedSkeletonIds) {
+                if (id != null) {
+                    activeMinionIds.add(id);
+                }
+            }
+        }
         exhaustedWaitingForMinions = !activeMinionIds.isEmpty();
         currentAnimation = exhaustedWaitingForMinions ? "exhausted_kneel" : "cast_summon_sigil";
         currentSpecialAttack = SpecialAttack.DARK_SKELETON_LEGION_SUMMON.name();
     }
 
     public void onMinionDefeated(UUID minionId) {
+        if (minionId == null) {
+            return;
+        }
         activeMinionIds.remove(minionId);
-        if (activeMinionIds.isEmpty()) {
+        if (activeMinionIds.isEmpty() && exhaustedWaitingForMinions) {
             exhaustedWaitingForMinions = false;
             currentAnimation = "awakened_roar";
         }
@@ -83,7 +94,12 @@ public class BossOscuridadEntity {
     }
 
     public void triggerSpecialAttack(SpecialAttack attack) {
+        Objects.requireNonNull(attack, "attack cannot be null");
         if (!canMoveOrAttack()) {
+            return;
+        }
+        if (attack == SpecialAttack.DARK_SKELETON_LEGION_SUMMON) {
+            summonSkeletonLegion(List.of());
             return;
         }
         this.currentSpecialAttack = attack.name();
@@ -91,8 +107,8 @@ public class BossOscuridadEntity {
             case ABYSSAL_LEAP_SLAM -> this.currentAnimation = "anim_leap_slam_50m";
             case CONVERGENT_VOID_EXPLOSIONS -> this.currentAnimation = "anim_convergent_10x_explosions";
             case SHADOW_RIFT_SWEEP -> this.currentAnimation = "anim_wide_shadow_cleave";
-            case DARK_SKELETON_LEGION_SUMMON -> this.currentAnimation = "anim_summon_ritual";
             case ECLIPSE_SHOCKWAVE_PULSE -> this.currentAnimation = "anim_eclipse_nova";
+            case DARK_SKELETON_LEGION_SUMMON -> this.currentAnimation = "anim_summon_ritual";
         }
     }
 
