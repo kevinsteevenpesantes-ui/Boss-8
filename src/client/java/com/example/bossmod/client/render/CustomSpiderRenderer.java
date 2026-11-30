@@ -8,11 +8,11 @@ import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.util.Identifier;
 
-public class CustomSpiderRenderer extends MobEntityRenderer<SpiderEntity, LivingEntityRenderState, SpiderEntityModel<LivingEntityRenderState>> {
+public class CustomSpiderRenderer extends MobEntityRenderer<SpiderEntity, LivingEntityRenderState, SpiderEntityModel> {
     private final Identifier texture;
 
     public CustomSpiderRenderer(EntityRendererFactory.Context context, String fileName) {
-        super(context, new SpiderEntityModel<>(context.getPart(EntityModelLayers.SPIDER)), 0.8f);
+        super(context, new SpiderEntityModel(context.getPart(EntityModelLayers.SPIDER)), 0.8f);
         this.texture = Identifier.of("bossmod", "textures/entity/" + fileName);
     }
 
