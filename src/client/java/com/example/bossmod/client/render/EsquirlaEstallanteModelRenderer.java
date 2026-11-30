@@ -5,11 +5,11 @@ import com.example.bossmod.client.model.EsquirlaEstallanteModel;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.Identifier;
 
 public class EsquirlaEstallanteModelRenderer
-    extends MobEntityRenderer<CreeperEntity, LivingEntityRenderState, EsquirlaEstallanteModel> {
+    extends MobEntityRenderer<HostileEntity, LivingEntityRenderState, EsquirlaEstallanteModel> {
 
     private static final Identifier TEXTURE =
         Identifier.of("bossmod", "textures/entity/esquirla_estallante.png");
