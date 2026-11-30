@@ -58,33 +58,38 @@ public class MiniBossOscuroEntity extends HostileEntity {
     }
 
     @Override
+    public boolean canTarget(LivingEntity target) {
+        return target instanceof PlayerEntity && super.canTarget(target);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.getWorld().isClient || !(this.getWorld() instanceof ServerWorld world)) return;
 
         LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) return;
+        if (!(target instanceof PlayerEntity player) || !player.isAlive()) return;
 
         if (ticksRugido > 0) {
             ticksRugido--;
             this.getNavigation().stop();
             world.spawnParticles(ParticleTypes.SONIC_BOOM, this.getX(), this.getY() + 1.6, this.getZ(), 2, 0.3, 0.3, 0.3, 0.0);
             if (ticksRugido == 0) {
-                dispararOndaSonica(world, target);
+                dispararOndaSonica(world, player);
             }
             return;
         }
 
         if (cooldownSonico > 0) {
             cooldownSonico--;
-        } else if (this.squaredDistanceTo(target) > 36.0 && this.canSee(target)) {
+        } else if (this.squaredDistanceTo(player) > 36.0 && this.canSee(player)) {
             ticksRugido = 16;
             cooldownSonico = 110;
             world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_WARDEN_ROAR, SoundCategory.HOSTILE, 1.8f, 0.8f);
         }
     }
 
-    private void dispararOndaSonica(ServerWorld world, LivingEntity target) {
+    private void dispararOndaSonica(ServerWorld world, PlayerEntity target) {
         Vec3d inicio = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
         Vec3d destino = new Vec3d(target.getX(), target.getY() + target.getStandingEyeHeight() * 0.5, target.getZ());
         Vec3d delta = destino.subtract(inicio);
@@ -97,10 +102,10 @@ public class MiniBossOscuroEntity extends HostileEntity {
             world.spawnParticles(ParticleTypes.SONIC_BOOM, punto.x, punto.y, punto.z, 1, 0.0, 0.0, 0.0, 0.0);
 
             Box caja = new Box(punto.x - 1.1, punto.y - 1.1, punto.z - 1.1, punto.x + 1.1, punto.y + 1.1, punto.z + 1.1);
-            for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, caja, ent -> ent != this && ent.isAlive())) {
-                if (e.damage(world, this.getDamageSources().sonicBoom(this), DANO_SONICO)) {
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 140, 0));
-                    e.takeKnockback(1.4, this.getX() - e.getX(), this.getZ() - e.getZ());
+            for (PlayerEntity p : world.getEntitiesByClass(PlayerEntity.class, caja, ent -> ent.isAlive())) {
+                if (p.damage(world, this.getDamageSources().sonicBoom(this), DANO_SONICO)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 140, 0));
+                    p.takeKnockback(1.4, this.getX() - p.getX(), this.getZ() - p.getZ());
                 }
             }
         }
@@ -109,10 +114,13 @@ public class MiniBossOscuroEntity extends HostileEntity {
 
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
-        boolean hit = target.damage(world, this.getDamageSources().mobAttack(this), DANO_GOLPE);
-        if (hit && target instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0));
-            living.takeKnockback(1.5, this.getX() - living.getX(), this.getZ() - living.getZ());
+        if (!(target instanceof PlayerEntity player)) {
+            return false;
+        }
+        boolean hit = player.damage(world, this.getDamageSources().mobAttack(this), DANO_GOLPE);
+        if (hit) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0));
+            player.takeKnockback(1.5, this.getX() - player.getX(), this.getZ() - player.getZ());
             world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.HOSTILE, 1.5f, 0.85f);
         }
         return hit;
