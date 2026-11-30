@@ -10,6 +10,7 @@ import com.example.bossmod.entity.DarkCobblestoneZombieEntity;
 import com.example.bossmod.entity.DarkSkeletonEntity;
 import com.example.bossmod.entity.EsqueletoFantasmaEntity;
 import com.example.bossmod.entity.EsquirlaEstallanteEntity;
+import com.example.bossmod.entity.MiniBossOscuroEntity;
 import com.example.bossmod.entity.MiniCreeperElectricoEntity;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -18,7 +19,6 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -32,7 +32,7 @@ public class ModEntities {
         MAX_HEALTH_HEARTS.put("boss_oscuridad_phase1", 3000.0);
         MAX_HEALTH_HEARTS.put("boss_oscuridad_phase2", 7000.0);
         MAX_HEALTH_HEARTS.put("boss_oscuridad_phase3", 18000.0);
-        MAX_HEALTH_HEARTS.put("mini_boss_oscuro", 250.0);
+        MAX_HEALTH_HEARTS.put("mini_boss_oscuro", 500.0);
         MAX_HEALTH_HEARTS.put("esqueleto_fantasma", 80.0);
         MAX_HEALTH_HEARTS.put("consumed_skeleton", 96.0);
         MAX_HEALTH_HEARTS.put("dark_skeleton", 88.0);
@@ -50,9 +50,9 @@ public class ModEntities {
             .dimensions(4.5F, 19.5F)
     );
 
-    public static final EntityType<ZombieEntity> MINI_BOSS_OSCURO = registerEntity(
+    public static final EntityType<MiniBossOscuroEntity> MINI_BOSS_OSCURO = registerEntity(
         "mini_boss_oscuro",
-        EntityType.Builder.<ZombieEntity>create(ZombieEntity::new, SpawnGroup.MONSTER)
+        EntityType.Builder.<MiniBossOscuroEntity>create(MiniBossOscuroEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.9F, 2.9F)
     );
 
@@ -121,7 +121,7 @@ public class ModEntities {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(BOSS_OSCURIDAD, BossOscuridadEntity.createBossAttributes());
-        FabricDefaultAttributeRegistry.register(MINI_BOSS_OSCURO, ZombieEntity.createZombieAttributes());
+        FabricDefaultAttributeRegistry.register(MINI_BOSS_OSCURO, MiniBossOscuroEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ESQUELETO_FANTASMA, EsqueletoFantasmaEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(CONSUMED_SKELETON, ConsumedSkeletonEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DARK_SKELETON, DarkSkeletonEntity.createAttributes());
