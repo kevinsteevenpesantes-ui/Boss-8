@@ -1,15 +1,15 @@
 package com.example.bossmod.client.render;
 
 import com.example.bossmod.BossMod;
+import net.minecraft.client.render.entity.BipedEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SkeletonEntityModel;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.Identifier;
 
-public class CustomSkeletonRenderer extends MobEntityRenderer<HostileEntity, SkeletonEntityRenderState, SkeletonEntityModel<SkeletonEntityRenderState>> {
+public class CustomSkeletonRenderer extends BipedEntityRenderer<HostileEntity, SkeletonEntityRenderState, SkeletonEntityModel<SkeletonEntityRenderState>> {
     private final Identifier texture;
 
     public CustomSkeletonRenderer(EntityRendererFactory.Context context, String textureName) {
@@ -25,6 +25,7 @@ public class CustomSkeletonRenderer extends MobEntityRenderer<HostileEntity, Ske
     @Override
     public void updateRenderState(HostileEntity entity, SkeletonEntityRenderState state, float tickDelta) {
         super.updateRenderState(entity, state, tickDelta);
+        state.attacking = entity.isAttacking();
     }
 
     @Override
