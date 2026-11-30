@@ -12,7 +12,6 @@ import com.example.bossmod.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
 
@@ -31,44 +30,17 @@ public class BossModClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.BOSS_OSCURIDAD, BossOscuridadRenderer::new);
         EntityRendererRegistry.register(ModEntities.MINI_BOSS_OSCURO, ctx -> new CustomZombieRenderer(ctx, "mini_boss_oscuro.png"));
 
-        EntityRendererRegistry.register(
-            ModEntities.ESQUELETO_FANTASMA,
-            (EntityRendererFactory) ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_fantasma.png")
-        );
-        EntityRendererRegistry.register(
-            ModEntities.CONSUMED_SKELETON,
-            (EntityRendererFactory) ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_oscuro_.png")
-        );
-        EntityRendererRegistry.register(
-            ModEntities.DARK_SKELETON,
-            (EntityRendererFactory) ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_oscuro_.png")
-        );
+        EntityRendererRegistry.register(ModEntities.ESQUELETO_FANTASMA, ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_fantasma.png"));
+        EntityRendererRegistry.register(ModEntities.CONSUMED_SKELETON, ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_oscuro_.png"));
+        EntityRendererRegistry.register(ModEntities.DARK_SKELETON, ctx -> new CustomSkeletonRenderer(ctx, "esqueleto_oscuro_.png"));
 
-        EntityRendererRegistry.register(
-            ModEntities.COBBLESTONE_ZOMBIE,
-            (EntityRendererFactory) ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_.png")
-        );
-        EntityRendererRegistry.register(
-            ModEntities.DARK_COBBLESTONE_ZOMBIE,
-            (EntityRendererFactory) ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_oscuro_.png")
-        );
-        EntityRendererRegistry.register(
-            ModEntities.CONSUMED_ZOMBIE,
-            (EntityRendererFactory) ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_consumido_.png")
-        );
+        EntityRendererRegistry.register(ModEntities.COBBLESTONE_ZOMBIE, ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_.png"));
+        EntityRendererRegistry.register(ModEntities.DARK_COBBLESTONE_ZOMBIE, ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_oscuro_.png"));
+        EntityRendererRegistry.register(ModEntities.CONSUMED_ZOMBIE, ctx -> new CustomZombieRenderer(ctx, "zombie_cobblestone_consumido_.png"));
 
-        EntityRendererRegistry.register(
-            ModEntities.ARANA_COBBLESTONE_SOMBRAS,
-            (EntityRendererFactory) ctx -> new CustomSpiderRenderer(ctx, "arana_cobblestone_sombras.png")
-        );
+        EntityRendererRegistry.register(ModEntities.ARANA_COBBLESTONE_SOMBRAS, ctx -> new CustomSpiderRenderer(ctx, "arana_cobblestone_sombras.png"));
 
-        EntityRendererRegistry.register(
-            ModEntities.ESQUIRLA_ESTALLANTE,
-            (EntityRendererFactory) EsquirlaEstallanteModelRenderer::new
-        );
-        EntityRendererRegistry.register(
-            ModEntities.MINI_CREEPER_ELECTRICO,
-            (EntityRendererFactory) ctx -> new CustomCreeperRenderer(ctx, "esquirla_estallante.png")
-        );
+        EntityRendererRegistry.register(ModEntities.ESQUIRLA_ESTALLANTE, EsquirlaEstallanteModelRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MINI_CREEPER_ELECTRICO, ctx -> new CustomCreeperRenderer(ctx, "esquirla_estallante.png"));
     }
 }
