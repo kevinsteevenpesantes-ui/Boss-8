@@ -7,8 +7,6 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SkeletonEntityModel;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.item.Items;
-import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 
 public class CustomSkeletonRenderer extends MobEntityRenderer<HostileEntity, SkeletonEntityRenderState, SkeletonEntityModel<SkeletonEntityRenderState>> {
@@ -27,11 +25,6 @@ public class CustomSkeletonRenderer extends MobEntityRenderer<HostileEntity, Ske
     @Override
     public void updateRenderState(HostileEntity entity, SkeletonEntityRenderState state, float tickDelta) {
         super.updateRenderState(entity, state, tickDelta);
-        state.attacking = entity.isAttacking();
-        state.holdingBow = entity.getMainHandStack().isOf(Items.BOW);
-        state.holdingRangedWeapon = entity.getMainHandStack().isOf(Items.BOW) || entity.getMainHandStack().isOf(Items.CROSSBOW);
-        state.carryingBuggyItem = false;
-        state.leftHanded = entity.getMainArm() == Arm.LEFT;
     }
 
     @Override
